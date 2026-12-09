@@ -231,13 +231,17 @@ function PetaMalaka({
     villages.forEach(v => {
       const isSelected = v.name === activeDesa;
       const iconHtml = `
-        <div class="malaka-pin ${isSelected ? 'is-selected' : ''}">
-          <div class="malaka-pin-head">
-            <span class="malaka-pin-dot"></span>
-            <span class="malaka-pin-name">${v.name}</span>
-            <span class="malaka-pin-badge">${v.kk} KK</span>
+        <div class="malaka-pin ${isSelected ? 'is-selected' : ''}" title="${v.name} (${v.kk} KK)">
+          <div class="malaka-pin-svg-wrap">
+            <svg class="malaka-pin-svg" viewBox="0 0 36 46" width="36" height="46" aria-hidden="true">
+              <path class="pin-body" d="M18 1.5C8.9 1.5 1.5 8.9 1.5 18c0 12.1 14.3 25.1 15.8 26.4.4.3 1 .3 1.4 0C20.2 43.1 34.5 30.1 34.5 18 34.5 8.9 27.1 1.5 18 1.5z"/>
+              <circle class="pin-inner" cx="18" cy="17.5" r="6.8"/>
+            </svg>
+            <span class="malaka-pin-count">${v.kk}</span>
           </div>
-          <div class="malaka-pin-stem"></div>
+          <div class="malaka-pin-label">
+            <span class="malaka-pin-name">${v.name}</span>
+          </div>
         </div>
       `;
 
@@ -245,7 +249,7 @@ function PetaMalaka({
         className: 'malaka-div-icon',
         html: iconHtml,
         iconSize: [0, 0],
-        iconAnchor: [0, 34],
+        iconAnchor: [0, 44],
       });
 
       const marker = L.marker([v.coord.lat, v.coord.lng], { icon }).addTo(map);

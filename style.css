@@ -110,16 +110,162 @@ body {
 }
 
 .mac-window.sidebar-closed {
-  grid-template-columns: 0px 1fr;
+  grid-template-columns: 72px 1fr;
+}
+
+.sidebar-open-btn,
+.rail-menu-group,
+.nav-short,
+.rail-settings {
+  display: none;
 }
 
 .mac-window.sidebar-closed .mac-sidebar {
-  padding-left: 0;
+  padding: 12px 8px;
+  align-items: center;
+  gap: 10px;
+}
+
+.mac-window.sidebar-closed .sidebar-top {
+  width: 100%;
+  align-items: center;
+  padding: 2px 0 10px;
+}
+
+.mac-window.sidebar-closed .sidebar-head-row {
+  justify-content: center;
+}
+
+.mac-window.sidebar-closed .traffic-lights,
+.mac-window.sidebar-closed .sidebar-close-btn,
+.mac-window.sidebar-closed .app-meta,
+.mac-window.sidebar-closed .group-title,
+.mac-window.sidebar-closed #dusunGroup,
+.mac-window.sidebar-closed .nav-label,
+.mac-window.sidebar-closed .nav small,
+.mac-window.sidebar-closed .conn-head strong,
+.mac-window.sidebar-closed .conn-desc,
+.mac-window.sidebar-closed .conn-actions {
+  display: none;
+}
+
+.mac-window.sidebar-closed .sidebar-open-btn,
+.mac-window.sidebar-closed .rail-menu-group,
+.mac-window.sidebar-closed .rail-settings {
+  display: flex;
+}
+
+.mac-window.sidebar-closed .rail-menu-group {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--hairline);
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.rail-btn {
+  width: 42px;
+  height: 38px;
+  border: 0.5px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-sec);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+.rail-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.rail-btn.active {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.28);
+}
+
+.rail-btn.rail-add {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.rail-btn.rail-add:hover {
+  background: var(--blue);
+  color: #fff;
+}
+
+.mac-window.sidebar-closed .sidebar-scroll {
+  width: 100%;
+  align-items: center;
   padding-right: 0;
-  border-right: 0;
-  opacity: 0;
-  pointer-events: none;
-  overflow: hidden;
+}
+
+.mac-window.sidebar-closed .sidebar-group {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mac-window.sidebar-closed .source-list {
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+
+.mac-window.sidebar-closed .nav {
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--card-soft);
+}
+
+.mac-window.sidebar-closed .nav.on {
+  background: var(--blue);
+}
+
+.mac-window.sidebar-closed .nav-short {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.mac-window.sidebar-closed .sidebar-bottom {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.mac-window.sidebar-closed .conn-pill {
+  width: 100%;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mac-window.sidebar-closed .conn-head {
+  justify-content: center;
+}
+
+.mac-window.sidebar-closed .rail-settings {
+  width: 36px;
+  height: 34px;
 }
 
 /* ==================== Sidebar (Source List) ==================== */
@@ -1405,13 +1551,46 @@ dialog.mac-sheet[open] {
 
   .mac-window.sidebar-closed {
     grid-template-columns: 1fr;
-    grid-template-rows: 0px 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .mac-window.sidebar-closed .mac-sidebar {
-    padding-top: 0;
+    padding: 8px 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    overflow-x: auto;
+  }
+
+  .mac-window.sidebar-closed .sidebar-top {
+    width: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  .mac-window.sidebar-closed .app-badge,
+  .mac-window.sidebar-closed .sidebar-bottom {
+    display: none;
+  }
+
+  .mac-window.sidebar-closed .sidebar-scroll {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+  }
+
+  .mac-window.sidebar-closed .rail-menu-group {
+    width: auto;
     padding-bottom: 0;
     border-bottom: 0;
+    border-right: 0.5px solid var(--hairline);
+    padding-right: 8px;
+  }
+
+  .mac-window.sidebar-closed .rail-nav,
+  .mac-window.sidebar-closed .source-list {
+    flex-direction: row;
+    width: auto;
   }
 
   .mac-sidebar {
@@ -1687,7 +1866,7 @@ dialog.mac-sheet[open] {
   z-index: 1;
 }
 
-/* Custom Pin Nama Desa */
+/* Custom Pin Maps Nama Desa */
 .malaka-div-icon {
   background: transparent;
   border: 0;
@@ -1699,64 +1878,67 @@ dialog.mac-sheet[open] {
   flex-direction: column;
   align-items: center;
   cursor: pointer;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.28));
+  transition: transform 0.16s ease;
 }
 
-.malaka-pin-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #1d1d1f;
-  border: 1.5px solid #007aff;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  white-space: nowrap;
-  font-size: 12px;
-  font-weight: 700;
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+.malaka-pin:hover {
+  transform: translate(-50%, -106%) scale(1.06);
 }
 
-.malaka-pin:hover .malaka-pin-head {
-  transform: translateY(-2px) scale(1.03);
+.malaka-pin-svg-wrap {
+  position: relative;
+  width: 36px;
+  height: 46px;
 }
 
-.malaka-pin.is-selected .malaka-pin-head {
-  background: #007aff;
-  color: #ffffff;
-  border-color: #ffffff;
+.malaka-pin-svg .pin-body {
+  fill: #ea4335;
+  stroke: #ffffff;
+  stroke-width: 2;
+  transition: fill 0.16s ease;
 }
 
-.malaka-pin-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff3b30;
-  flex-shrink: 0;
+.malaka-pin-svg .pin-inner {
+  fill: #ffffff;
 }
 
-.malaka-pin.is-selected .malaka-pin-dot {
-  background: #ffd60a;
+.malaka-pin.is-selected .malaka-pin-svg .pin-body {
+  fill: #007aff;
 }
 
-.malaka-pin-badge {
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: rgba(0, 122, 255, 0.13);
+.malaka-pin-count {
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  color: #c5221f;
+  line-height: 1;
+}
+
+.malaka-pin.is-selected .malaka-pin-count {
   color: #0066d6;
 }
 
-.malaka-pin.is-selected .malaka-pin-badge {
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+.malaka-pin-label {
+  margin-top: -4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #1d1d1f;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
-.malaka-pin-stem {
-  width: 2px;
-  height: 9px;
+.malaka-pin.is-selected .malaka-pin-label {
   background: #007aff;
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
 /* Info Card pada Peta saat Pin diklik */

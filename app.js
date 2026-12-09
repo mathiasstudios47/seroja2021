@@ -301,6 +301,9 @@ function setView(view) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
+  document.querySelectorAll('#railNav .rail-btn[data-rail-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.railView === view);
+  });
   $('view-visual').hidden = view !== 'visual';
   $('view-map').hidden = view !== 'map';
   $('view-table').hidden = view !== 'table';
@@ -353,11 +356,19 @@ function renderMap(attempt = 0) {
   });
 }
 
+function desaInitials(name) {
+  if (!name) return 'ALL';
+  const words = String(name).trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return String(name).slice(0, 2).toUpperCase();
+}
+
 function renderSidebar() {
   const villages = ['', ...uniq('NAMA DESA')];
   $('nav').innerHTML = villages.map(d => {
     const count = d ? state.rows.filter(r => r['NAMA DESA'] === d).length : state.rows.length;
-    return `<button type="button" class="nav ${d === state.desa ? 'on' : ''}" data-d="${esc(d)}"><span class="nav-label">${esc(d || 'Semua Desa')}</span><small>${count.toLocaleString('id-ID')}</small></button>`;
+    const label = d || 'Semua Desa';
+    return `<button type="button" class="nav ${d === state.desa ? 'on' : ''}" data-d="${esc(d)}" title="${esc(label)} (${count.toLocaleString('id-ID')} KK)"><span class="nav-short">${esc(desaInitials(d))}</span><span class="nav-label">${esc(label)}</span><small>${count.toLocaleString('id-ID')}</small></button>`;
   }).join('');
 
   if (state.desa) {
@@ -1208,7 +1219,7 @@ document.addEventListener('keydown', e => {
 function applySidebar(open) {
   state.sidebarOpen = Boolean(open);
   $('appWindow').classList.toggle('sidebar-closed', !state.sidebarOpen);
-  $('sidebar').setAttribute('aria-hidden', state.sidebarOpen ? 'false' : 'true');
+  $('sidebar').setAttribute('aria-hidden', 'false');
   const toggleBtn = $('toggleSidebarBtn');
   if (toggleBtn) {
     toggleBtn.setAttribute('aria-expanded', state.sidebarOpen ? 'true' : 'false');
@@ -1229,6 +1240,13 @@ $('appTitle').textContent = APP_TITLE;
 $('sideLabel').textContent = SIDEBAR_LABEL;
 $('toggleSidebarBtn').onclick = () => applySidebar(!state.sidebarOpen);
 $('closeSidebarBtn').onclick = () => applySidebar(false);
+$('openSidebarRailBtn').onclick = () => applySidebar(true);
+$('railNav').onclick = e => {
+  const viewBtn = e.target.closest('[data-rail-view]');
+  if (viewBtn) setView(viewBtn.dataset.railView);
+};
+$('railAddBtn').onclick = () => openForm(null);
+$('railSettingsBtn').onclick = () => $('openSettings').click();
 initSidebar();
 initTheme();
 setView('visual');
