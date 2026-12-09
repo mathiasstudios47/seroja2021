@@ -89,20 +89,21 @@ body {
   margin: 0;
   font: 13.5px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, sans-serif;
   color: var(--text);
-  background: var(--wallpaper);
-  padding: 16px;
+  background: var(--win-bg);
+  padding: 0;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
 .mac-window {
-  max-width: 1420px;
-  height: calc(100vh - 32px);
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
   background: var(--win-bg);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border-radius: 16px;
-  box-shadow: var(--win-shadow);
+  border-radius: 0;
+  box-shadow: none;
   display: grid;
   grid-template-columns: 248px 1fr;
   overflow: hidden;
@@ -132,10 +133,19 @@ body {
   padding: 2px 0 10px;
 }
 
-.mac-window.sidebar-closed .sidebar-head-row {
+.mac-window.sidebar-closed .sidebar-brand-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
+}
+
+.sidebar-head-row {
   justify-content: center;
 }
 
+.mac-window.sidebar-closed .sidebar-brand-label,
 .mac-window.sidebar-closed .traffic-lights,
 .mac-window.sidebar-closed .sidebar-close-btn,
 .mac-window.sidebar-closed .app-meta,
@@ -289,6 +299,14 @@ body {
   gap: 12px;
   padding: 2px 4px 10px;
   border-bottom: 0.5px solid var(--hairline);
+}
+
+.sidebar-brand-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-mute);
 }
 
 .sidebar-head-row {
