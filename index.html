@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Penerima Manfaat Bencana Seroja Kabupaten Malaka 2021</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="win">
+  <aside class="side"><div class="lights"><i></i><i></i><i></i></div><h4 id="sideLabel"></h4><div id="nav"></div></aside>
+  <main>
+    <div class="bar"><h1><span id="title">Semua desa</span><small id="appTitle"></small></h1><input class="search" id="q" type="search" placeholder="Cari dusun, pekerjaan, agama…"><button class="btn" id="add">+ Tambah</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="list" id="list"><div class="empty">Memuat data…</div></div>
+  </main>
+</div>
+<dialog id="dlg"><header id="dlgT">Tambah penerima</header><form class="form" id="form" method="dialog"></form>
+  <footer><button class="btn red" id="del" type="button">Hapus</button><span class="sp"></span><button class="btn ghost" id="cancel" type="button">Batal</button><button class="btn" id="save" type="button">Simpan</button></footer></dialog>
+<datalist id="dl-dusun"></datalist><datalist id="dl-kerja"></datalist>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
