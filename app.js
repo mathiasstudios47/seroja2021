@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   api: 'seroja_api_url',
   demo: 'seroja_demo_rows_v2',
   theme: 'seroja_theme',
+  sidebar: 'seroja_sidebar_open',
 };
 
 const SELECT = {
@@ -57,7 +58,7 @@ const COLORS = {
 
 const state = {
   rows: [],
-  view: 'visual', // 'visual' | 'table' | 'matrix'
+  view: 'visual', // 'visual' | 'map' | 'table' | 'matrix'
   desa: '',
   dusun: '',
   chip: 'all',
@@ -68,6 +69,8 @@ const state = {
   editId: null,
   isDemo: false,
   hasIdCol: true,
+  sheetLabel: '',
+  sidebarOpen: true,
 };
 
 const $ = id => document.getElementById(id);
@@ -188,13 +191,14 @@ function updateConnectionBadge(errorMsg) {
   if (state.isDemo) {
     dot.classList.remove('live');
     text.textContent = 'Mode Demo (18 Sampel)';
-    desc.textContent = 'Tempel URL Web App (/exec) untuk memuat seluruh 1.335+ baris dari Google Sheets.';
+    desc.textContent = 'Tempel URL Web App (/exec) agar data tersimpan otomatis ke Google Sheets.';
     resetBtn.hidden = false;
   } else {
     dot.classList.add('live');
-    text.textContent = 'Apps Script Aktif';
+    text.textContent = 'Google Sheets Aktif';
+    const sheetInfo = state.sheetLabel ? ` (${state.sheetLabel})` : '';
     desc.textContent = state.hasIdCol
-      ? `${state.rows.length.toLocaleString('id-ID')} baris tersinkron dari Sheet.`
+      ? `${state.rows.length.toLocaleString('id-ID')} baris tersinkron${sheetInfo}.`
       : 'Terhubung (jalankan setup() di Apps Script agar kolom ID tersedia untuk edit).';
     resetBtn.hidden = true;
   }
@@ -207,6 +211,7 @@ async function load() {
   try {
     const res = await api();
     state.hasIdCol = !res.headers || res.headers.includes('ID');
+    state.sheetLabel = res.sheetName || '';
     state.rows = (res.rows || []).map((r, i) => ({
       ...r,
       ID: r.ID || `row-${i + 2}`,
@@ -297,8 +302,55 @@ function setView(view) {
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
   });
   $('view-visual').hidden = view !== 'visual';
+  $('view-map').hidden = view !== 'map';
   $('view-table').hidden = view !== 'table';
   $('view-matrix').hidden = view !== 'matrix';
+  if (view === 'map') {
+    renderMap();
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+  }
+}
+
+function renderMap(attempt = 0) {
+  const container = $('petaMalakaRoot');
+  if (!container) return;
+  if (typeof window.renderPetaMalaka !== 'function') {
+    if (attempt < 20) {
+      setTimeout(() => renderMap(attempt + 1), 150);
+    } else {
+      container.innerHTML = '<div class="empty"><strong>Peta JSX belum siap</strong><p>Pastikan koneksi internet aktif untuk memuat Leaflet &amp; React.</p></div>';
+    }
+    return;
+  }
+  window.renderPetaMalaka(container, {
+    rows: state.rows,
+    selectedDesa: state.desa,
+    theme: document.documentElement.dataset.theme || 'light',
+    isDemo: state.isDemo,
+    onSelectDesa: desa => {
+      state.desa = desa;
+      state.dusun = '';
+      state.page = 1;
+      fillLists();
+      render();
+    },
+    onOpenTable: desa => {
+      state.desa = desa;
+      state.dusun = '';
+      state.page = 1;
+      fillLists();
+      setView('table');
+      render();
+    },
+    onOpenVisual: desa => {
+      state.desa = desa;
+      state.dusun = '';
+      state.page = 1;
+      fillLists();
+      setView('visual');
+      render();
+    },
+  });
 }
 
 function renderSidebar() {
@@ -747,6 +799,7 @@ function render() {
   renderVisuals(filtered);
   renderTable(filtered);
   renderMatrix(filtered);
+  if (state.view === 'map') renderMap();
 }
 
 function buildFieldHtml(key, val) {
@@ -836,11 +889,11 @@ async function save() {
       await api({ action: 'update', id: state.editId, data });
       const target = state.rows.find(r => r.ID === state.editId);
       if (target) Object.assign(target, data);
-      toast('Perubahan disimpan');
+      toast(state.isDemo ? 'Perubahan disimpan (Mode Demo)' : 'Tersimpan otomatis ke Google Sheets');
     } else {
       const res = await api({ action: 'create', data });
       state.rows.unshift({ ...data, ID: res.id });
-      toast('Data penerima ditambahkan');
+      toast(state.isDemo ? 'Data ditambahkan (Mode Demo)' : 'Tersimpan otomatis ke Google Sheets');
     }
     $('dlg').close();
     fillLists();
@@ -867,7 +920,7 @@ async function del() {
     $('dlg').close();
     fillLists();
     render();
-    toast('Data dihapus');
+    toast(state.isDemo ? 'Data dihapus (Mode Demo)' : 'Terhapus otomatis dari Google Sheets');
   } catch (e) {
     toast('Gagal menghapus: ' + e.message);
   } finally {
@@ -1152,10 +1205,31 @@ document.addEventListener('keydown', e => {
   }
 });
 
+function applySidebar(open) {
+  state.sidebarOpen = Boolean(open);
+  $('appWindow').classList.toggle('sidebar-closed', !state.sidebarOpen);
+  $('sidebar').setAttribute('aria-hidden', state.sidebarOpen ? 'false' : 'true');
+  const toggleBtn = $('toggleSidebarBtn');
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', state.sidebarOpen ? 'true' : 'false');
+    toggleBtn.title = state.sidebarOpen ? 'Tutup Sidebar' : 'Buka Sidebar';
+  }
+  localStorage.setItem(STORAGE_KEYS.sidebar, state.sidebarOpen ? '1' : '0');
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 240);
+}
+
+function initSidebar() {
+  const saved = localStorage.getItem(STORAGE_KEYS.sidebar);
+  applySidebar(saved === null ? true : saved === '1');
+}
+
 /* Init */
 document.title = APP_TITLE;
 $('appTitle').textContent = APP_TITLE;
 $('sideLabel').textContent = SIDEBAR_LABEL;
+$('toggleSidebarBtn').onclick = () => applySidebar(!state.sidebarOpen);
+$('closeSidebarBtn').onclick = () => applySidebar(false);
+initSidebar();
 initTheme();
 setView('visual');
 load();

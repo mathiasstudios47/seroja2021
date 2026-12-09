@@ -15,6 +15,33 @@ const AGAMA = ['Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Kong
 const JK = ['Laki-laki', 'Perempuan'];
 const DESA_SUGGESTIONS = ['Railor Tahak', 'Lawalu', 'Fahiluka'];
 
+// Koordinat Peta Kabupaten Malaka, NTT & Pin Desa (dapat ditambah jika ada desa baru)
+const MALAKA_MAP_CENTER = [-9.585, 124.945];
+const MALAKA_MAP_ZOOM = 12;
+const DESA_COORDS = {
+  'Railor Tahak': {
+    lat: -9.5900,
+    lng: 124.9740,
+    kecamatan: 'Malaka Tengah',
+    kabupaten: 'Kab. Malaka, NTT',
+    keterangan: 'Wilayah pesisir & dataran rendah Kec. Malaka Tengah',
+  },
+  'Lawalu': {
+    lat: -9.6239,
+    lng: 124.9560,
+    kecamatan: 'Malaka Tengah',
+    kabupaten: 'Kab. Malaka, NTT',
+    keterangan: 'Wilayah Kec. Malaka Tengah bagian selatan',
+  },
+  'Fahiluka': {
+    lat: -9.6127,
+    lng: 124.9681,
+    kecamatan: 'Malaka Tengah',
+    kabupaten: 'Kab. Malaka, NTT',
+    keterangan: 'Wilayah Bolan / Kec. Malaka Tengah',
+  },
+};
+
 // Isian teks dengan saran otomatis (diambil dari data yang ada)
 const TEXT = {
   'NAMA DESA': 'dl-desa',
