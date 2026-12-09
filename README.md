@@ -10,7 +10,15 @@ Desa Railor Tahak, Lawalu, dan Fahiluka. Data disimpan di Google Sheets (Apps Sc
 | `index.html` | Kerangka halaman | Jarang |
 | `app.js` | Logika tambah/ubah/hapus | Jarang |
 | `Code.gs` | Disalin ke Apps Script (tidak ikut ke Vercel) | Jarang |
+| `serve.ps1` | Server lokal PowerShell untuk `localhost` | Tidak |
 | `vercel.json`, `.vercelignore` | Pengaturan Vercel | Tidak |
+
+## 0. Jalankan di localhost (Terminal)
+Dari folder proyek, jalankan:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\serve.ps1
+```
+Lalu buka **http://localhost:8080** di browser. Jika `API_URL` di `config.js` belum diisi, aplikasi otomatis berjalan dalam **Mode Demo Lokal** sehingga tampilan dan fitur tambah/ubah/hapus bisa langsung diuji.
 
 ## 1. Apps Script
 1. Upload Excel ke Google Drive → buka sebagai Google Sheets. Data ada di tab paling kiri (idealnya bernama `PENERIMA MANFAAT`).

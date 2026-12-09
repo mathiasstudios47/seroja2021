@@ -1,25 +1,202 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Data Penerima Manfaat Bencana Seroja Kabupaten Malaka 2021</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Data Penerima Manfaat Bencana Seroja Kabupaten Malaka 2021</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="win">
-  <aside class="side"><div class="lights"><i></i><i></i><i></i></div><h4 id="sideLabel"></h4><div id="nav"></div></aside>
-  <main>
-    <div class="bar"><h1><span id="title">Semua desa</span><small id="appTitle"></small></h1><input class="search" id="q" type="search" placeholder="Cari dusun, pekerjaan, agama…"><button class="btn" id="add">+ Tambah</button></div>
-    <div class="stats" id="stats"></div>
-    <div class="list" id="list"><div class="empty">Memuat data…</div></div>
-  </main>
-</div>
-<dialog id="dlg"><header id="dlgT">Tambah penerima</header><form class="form" id="form" method="dialog"></form>
-  <footer><button class="btn red" id="del" type="button">Hapus</button><span class="sp"></span><button class="btn ghost" id="cancel" type="button">Batal</button><button class="btn" id="save" type="button">Simpan</button></footer></dialog>
-<datalist id="dl-dusun"></datalist><datalist id="dl-kerja"></datalist>
-<div class="toast" id="toast"></div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+  <div class="mac-backdrop" aria-hidden="true"></div>
+
+  <div class="mac-window" id="appWindow">
+    <!-- Sidebar (macOS Source List with Vibrancy) -->
+    <aside class="mac-sidebar" id="sidebar" aria-label="Navigasi wilayah">
+      <div class="sidebar-top">
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="tl red"></span>
+          <span class="tl yellow"></span>
+          <span class="tl green"></span>
+        </div>
+        <div class="app-badge">
+          <span class="app-icon" aria-hidden="true">S</span>
+          <div class="app-meta">
+            <strong id="sideLabel">Seroja 2021 • Malaka</strong>
+            <span>Apps Script Dashboard</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-group">
+          <div class="group-title">Wilayah Desa</div>
+          <nav id="nav" class="source-list"></nav>
+        </div>
+
+        <div class="sidebar-group" id="dusunGroup" hidden>
+          <div class="group-title">Dusun di <span id="dusunDesaName"></span></div>
+          <nav id="dusunNav" class="source-list sub-list"></nav>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="conn-pill" id="modeBadge">
+          <div class="conn-head">
+            <span class="status-dot" id="statusDot"></span>
+            <strong id="modeText">Memuat…</strong>
+          </div>
+          <p class="conn-desc" id="modeDesc"></p>
+          <div class="conn-actions">
+            <button type="button" class="mac-btn xs subtle" id="openSettings">Atur Apps Script</button>
+            <button type="button" class="mac-btn xs subtle" id="resetDemo" hidden>Reset Demo</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="mac-main">
+      <!-- Unified macOS Titlebar / Toolbar -->
+      <header class="mac-titlebar">
+        <div class="titlebar-left">
+          <div class="title-row">
+            <h1 id="title">Semua Desa</h1>
+            <span class="count-pill" id="scopeCount">0 KK</span>
+          </div>
+          <p class="titlebar-sub" id="appTitle"></p>
+        </div>
+
+        <div class="segmented-control" id="viewTabs" role="tablist" aria-label="Pilih tampilan">
+          <button type="button" class="seg-btn active" data-view="visual" role="tab" aria-selected="true">Visual Data</button>
+          <button type="button" class="seg-btn" data-view="table" role="tab" aria-selected="false">Tabel Data</button>
+          <button type="button" class="seg-btn" data-view="matrix" role="tab" aria-selected="false">Rekap Dusun</button>
+        </div>
+
+        <div class="titlebar-actions">
+          <button type="button" class="mac-btn subtle icon-btn" id="refreshBtn" title="Sinkronkan ulang dari Apps Script" aria-label="Muat ulang data">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button type="button" class="mac-btn subtle" id="exportBtn" title="Ekspor data sesuai filter ke CSV">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hide-sm">Ekspor</span>
+          </button>
+          <button type="button" class="mac-btn subtle icon-btn" id="themeBtn" title="Ganti tampilan Terang / Gelap" aria-label="Ganti tema"></button>
+          <button type="button" class="mac-btn primary" id="add">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tambah</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Filter Bar (Shared across Visual, Table, and Matrix) -->
+      <section class="mac-filterbar" aria-label="Pencarian dan filter">
+        <div class="mac-search">
+          <svg class="search-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="q" type="search" placeholder="Cari dusun, pekerjaan, agama… (tekan /)" autocomplete="off">
+          <button type="button" id="clearSearch" class="search-clear" title="Bersihkan pencarian" hidden>&times;</button>
+        </div>
+
+        <div class="chip-strip" id="chips" role="group" aria-label="Filter cepat"></div>
+
+        <div class="select-group">
+          <select id="dusunFilter" class="mac-select" aria-label="Filter dusun">
+            <option value="">Semua Dusun</option>
+          </select>
+          <select id="agamaFilter" class="mac-select" aria-label="Filter agama">
+            <option value="">Semua Agama</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Scrollable Content Canvas -->
+      <div class="mac-canvas" id="canvas">
+        <!-- View 1: Custom macOS Visual Data -->
+        <section id="view-visual" class="view-pane">
+          <div class="kpi-strip" id="stats"></div>
+          <div id="qualityBanner" class="quality-banner" hidden></div>
+          <div class="bento-grid" id="chartsGrid"></div>
+        </section>
+
+        <!-- View 2: Interactive Beneficiary Table -->
+        <section id="view-table" class="view-pane" hidden>
+          <div class="table-card">
+            <div class="list" id="list">
+              <div class="empty">Memuat data…</div>
+            </div>
+            <div class="pagination" id="pagination" hidden></div>
+          </div>
+        </section>
+
+        <!-- View 3: Village & Dusun Summary Matrix -->
+        <section id="view-matrix" class="view-pane" hidden>
+          <div class="table-card">
+            <div class="list" id="matrixList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- macOS Sheet Dialog: Tambah / Ubah Data -->
+  <dialog id="dlg" class="mac-sheet">
+    <header class="sheet-header">
+      <div>
+        <h2 id="dlgT">Tambah Penerima Manfaat</h2>
+        <p class="sheet-sub" id="dlgSub">Lengkapi data sesuai struktur kolom Google Sheets.</p>
+      </div>
+      <button type="button" class="sheet-close" id="closeDlg" aria-label="Tutup">&times;</button>
+    </header>
+    <form class="sheet-body" id="form" method="dialog"></form>
+    <footer class="sheet-footer">
+      <button class="mac-btn danger" id="del" type="button">Hapus</button>
+      <span class="sp"></span>
+      <button class="mac-btn subtle" id="cancel" type="button">Batal</button>
+      <button class="mac-btn primary" id="save" type="button">Simpan</button>
+    </footer>
+  </dialog>
+
+  <!-- macOS Sheet Dialog: Pengaturan Apps Script API -->
+  <dialog id="apiDlg" class="mac-sheet mac-sheet-sm">
+    <header class="sheet-header">
+      <div>
+        <h2>Koneksi Google Apps Script</h2>
+        <p class="sheet-sub">Tempel URL Web App (/exec) dari Google Sheets Anda.</p>
+      </div>
+      <button type="button" class="sheet-close" id="closeApiDlg" aria-label="Tutup">&times;</button>
+    </header>
+    <div class="sheet-body api-body">
+      <label class="mac-field">
+        <span>URL Web App Apps Script</span>
+        <input id="apiInput" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+      </label>
+      <div class="api-tips">
+        <strong>Cara mendapatkan URL (/exec):</strong>
+        <ol>
+          <li>Buka Google Sheets → <b>Extensions → Apps Script</b>.</li>
+          <li>Tempel kode dari <code>Code.gs</code>, jalankan <code>setup()</code> sekali.</li>
+          <li><b>Deploy → New deployment → Web app</b> (Execute as: <i>Me</i>, Who has access: <i>Anyone</i>).</li>
+          <li>Salin URL berakhiran <code>/exec</code> lalu tempel di atas (atau simpan permanen di <code>config.js</code>).</li>
+        </ol>
+      </div>
+    </div>
+    <footer class="sheet-footer">
+      <button class="mac-btn subtle" id="useDemoBtn" type="button">Pakai Mode Demo</button>
+      <span class="sp"></span>
+      <button class="mac-btn subtle" id="cancelApiBtn" type="button">Batal</button>
+      <button class="mac-btn primary" id="saveApiBtn" type="button">Hubungkan</button>
+    </footer>
+  </dialog>
+
+  <!-- Floating Tooltip for Charts -->
+  <div class="mac-tooltip" id="chartTip" hidden></div>
+
+  <datalist id="dl-desa"></datalist>
+  <datalist id="dl-dusun"></datalist>
+  <datalist id="dl-kerja"></datalist>
+
+  <div class="mac-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
